@@ -17,3 +17,14 @@ ISBN: 9781098166830
 [Read on O'Reilly Learning Platform](https://www.oreilly.com/library/view/databricks-certified-data/9781098166823/)
 
 <br/>
+
+## Free-Edition-Fassung (dieser Fork, Branch `free-edition`)
+
+Die Buch-Notebooks setzen Hive Metastore und DBFS voraus. Auf dem Branch `free-edition` sind sie für die Databricks Free Edition
+(nur Serverless, Unity Catalog) umgestellt: Katalog `workspace`, Schema `dea_book`, Datensatz im Volume `workspace.dea_book.school`,
+Setup `Includes/School-Setup-FreeEdition`, Streams mit `availableNow`, Kapitel 6 in Lakeflow-Declarative-Pipelines-Syntax.
+Aufgaben und Übungslogik sind wie im Buch.
+
+Einrichtung, Test und Status je Notebook: [FREE-EDITION.md](FREE-EDITION.md).
+
+<br/>
