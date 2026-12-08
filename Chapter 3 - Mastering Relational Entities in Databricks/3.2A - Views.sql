@@ -4,7 +4,18 @@
 
 -- COMMAND ----------
 
-USE CATALOG hive_metastore;
+-- MAGIC %md
+-- MAGIC ## Änderungen für die Free Edition
+-- MAGIC Katalog `workspace` statt `hive_metastore`. Global Temporary Views gibt es auf Serverless nicht
+-- MAGIC (`NOT_SUPPORTED_WITH_SERVERLESS`); die Zellen dazu zeigen den erwarteten Fehler.
+-- MAGIC
+-- MAGIC **Belege** (abgerufen am 08.12.2026):
+-- MAGIC - Free Edition nur Serverless mit Unity Catalog: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+-- MAGIC - Serverless: DBFS eingeschränkt, keine Global Temp Views: https://docs.databricks.com/aws/en/compute/serverless/limitations
+
+-- COMMAND ----------
+
+USE CATALOG workspace;
 
 CREATE TABLE IF NOT EXISTS cars
 (id INT, model STRING, brand STRING, year INT);
@@ -74,19 +85,28 @@ SHOW TABLES;
 
 -- COMMAND ----------
 
-CREATE GLOBAL TEMP VIEW global_temp_view_recent_cars
-AS SELECT * FROM cars
-   WHERE year >= 2022
-   ORDER BY year DESC;
+-- MAGIC %python
+-- MAGIC # Erwarteter Fehler in der Free Edition: GLOBAL TEMPORARY VIEW wird auf Serverless nicht unterstützt.
+-- MAGIC # Auf klassischem Compute liegt die View im Schema global_temp und lebt so lange wie der Cluster.
+-- MAGIC try:
+-- MAGIC     spark.sql("""
+-- MAGIC         CREATE GLOBAL TEMP VIEW global_temp_view_recent_cars
+-- MAGIC         AS SELECT * FROM cars
+-- MAGIC            WHERE year >= 2022
+-- MAGIC            ORDER BY year DESC
+-- MAGIC     """)
+-- MAGIC except Exception as e:
+-- MAGIC     print("Erwarteter Fehler:", str(e).splitlines()[0])
 
 -- COMMAND ----------
 
-SELECT * FROM global_temp.global_temp_view_recent_cars;
+-- MAGIC %md
+-- MAGIC Buch (nur auf klassischem Compute):
+-- MAGIC ```sql
+-- MAGIC SELECT * FROM global_temp.global_temp_view_recent_cars;
+-- MAGIC SHOW TABLES IN global_temp;
+-- MAGIC ```
 
 -- COMMAND ----------
 
 SHOW TABLES;
-
--- COMMAND ----------
-
-SHOW TABLES IN global_temp;
