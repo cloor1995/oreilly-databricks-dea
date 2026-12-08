@@ -18,9 +18,9 @@ ISBN: 9781098166830
 
 <br/>
 
-## Free-Edition-Fassung (dieser Fork, Branch `free-edition`)
+## Free-Edition-Fassung (dieser Fork, Branch `main`)
 
-Die Buch-Notebooks setzen Hive Metastore und DBFS voraus. Auf dem Branch `free-edition` sind sie für die Databricks Free Edition
+Die Buch-Notebooks setzen Hive Metastore und DBFS voraus. Auf `main` dieses Forks sind sie für die Databricks Free Edition
 (nur Serverless, Unity Catalog) umgestellt: Katalog `workspace`, Schema `dea_book`, Datensatz im Volume `workspace.dea_book.school`,
 Setup `Includes/School-Setup-FreeEdition`, Streams mit `availableNow`, Kapitel 6 in Lakeflow-Declarative-Pipelines-Syntax.
 Aufgaben und Übungslogik sind wie im Buch.

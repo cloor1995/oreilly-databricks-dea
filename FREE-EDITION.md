@@ -1,6 +1,6 @@
 # Notebooks in der Databricks Free Edition
 
-Branch `free-edition` dieses Forks. Die Buch-Notebooks (Derar Alhussein, *Databricks Certified Data Engineer Associate Study Guide*, O'Reilly)
+Branch `main` dieses Forks (Originalstand des Buchs: Commit `229fd74`). Die Buch-Notebooks (Derar Alhussein, *Databricks Certified Data Engineer Associate Study Guide*, O'Reilly)
 setzen den Hive Metastore und DBFS-Pfade voraus. Die Free Edition ist nur Serverless mit Unity Catalog. Umgestellt ist nur der Unterbau
 (Setup, Daten, Pfade, Trigger, Pipeline-Syntax); Aufgabentexte und Übungslogik sind wie im Buch. Jedes umgestellte Notebook hat oben eine
 Zelle „Änderungen für die Free Edition“ mit Doku-Belegen.
