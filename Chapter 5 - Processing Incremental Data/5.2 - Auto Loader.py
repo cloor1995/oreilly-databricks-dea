@@ -12,7 +12,21 @@
 
 # COMMAND ----------
 
-# MAGIC %run ../Includes/School-Setup
+# MAGIC %md
+# MAGIC ## Änderungen für die Free Edition
+# MAGIC Aufgaben und Abfragen sind wie im Buch; geändert ist nur der Unterbau.
+# MAGIC - Setup: `%run ../Includes/School-Setup-FreeEdition`. Tabellen liegen in `workspace.dea_book`, Schema- und Checkpoint-Pfad im Volume (`checkpoint_path`) statt unter `dbfs:/mnt`.
+# MAGIC - Auto Loader läuft mit `trigger(availableNow=True)` in der Funktion `ingest_enrollments()`: Er lädt alle neuen Dateien und stoppt.
+# MAGIC   Im Buch läuft der Stream dauerhaft und nimmt neue Dateien sofort auf; hier startet man ihn nach `load_new_data()` erneut.
+# MAGIC   Welche Dateien schon geladen sind, merkt sich Auto Loader im Checkpoint; das ist dasselbe Verhalten wie im Buch.
+# MAGIC
+# MAGIC **Belege** (abgerufen am 08.12.2026):
+# MAGIC - Unterstützte Trigger auf Serverless: https://docs.databricks.com/aws/en/compute/serverless/limitations
+# MAGIC - Auto Loader: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+# MAGIC - Volumes statt DBFS: https://docs.databricks.com/aws/en/volumes/
+# COMMAND ----------
+
+# MAGIC %run ../Includes/School-Setup-FreeEdition
 
 # COMMAND ----------
 
@@ -27,16 +41,21 @@ display(files)
 
 # COMMAND ----------
 
-(spark.readStream
-           .format("cloudFiles")
-           .option("cloudFiles.format", "json")
-           .option("cloudFiles.inferColumnTypes","true")
-           .option("cloudFiles.schemaLocation", "dbfs:/mnt/DEA-Book/checkpoints/enrollments")
-           .load(f"{dataset_school}/enrollments-json-raw")
-     .writeStream
-           .option("checkpointLocation", "dbfs:/mnt/DEA-Book/checkpoints/enrollments")
-           .table("enrollments_updates")
-)
+def ingest_enrollments():
+    (spark.readStream
+               .format("cloudFiles")
+               .option("cloudFiles.format", "json")
+               .option("cloudFiles.inferColumnTypes","true")
+               .option("cloudFiles.schemaLocation", f"{checkpoint_path}/enrollments")
+               .load(f"{dataset_school}/enrollments-json-raw")
+         .writeStream
+               .trigger(availableNow=True)
+               .option("checkpointLocation", f"{checkpoint_path}/enrollments")
+               .table("enrollments_updates")
+               .awaitTermination()
+    )
+
+ingest_enrollments()
 
 # COMMAND ----------
 
@@ -62,6 +81,11 @@ load_new_data()
 
 files = dbutils.fs.ls(f"{dataset_school}/enrollments-json-raw")
 display(files)
+
+# COMMAND ----------
+
+# Free Edition: Auto Loader erneut starten; er lädt nur die neue Datei, die bereits geladenen merkt er sich im Checkpoint
+ingest_enrollments()
 
 # COMMAND ----------
 
@@ -92,8 +116,4 @@ display(files)
 
 # COMMAND ----------
 
-dbutils.fs.rm("dbfs:/mnt/DEA-Book/checkpoints/enrollments", True)
-
-# COMMAND ----------
-
-
+dbutils.fs.rm(f"{checkpoint_path}/enrollments", True)
