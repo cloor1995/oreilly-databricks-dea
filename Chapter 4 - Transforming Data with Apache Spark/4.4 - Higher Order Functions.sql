@@ -4,6 +4,17 @@
 
 -- COMMAND ----------
 
+-- MAGIC %md
+-- MAGIC ## Änderungen für die Free Edition
+-- MAGIC Aufgaben und Abfragen sind wie im Buch; geändert ist nur der Unterbau.
+-- MAGIC - Setup: `%run ../Includes/School-Setup-FreeEdition` statt `School-Setup`. Tabellen liegen in `workspace.dea_book` statt im `hive_metastore`.
+-- MAGIC - Sonst keine Änderung.
+-- MAGIC
+-- MAGIC **Belege** (abgerufen am 08.12.2026):
+-- MAGIC - Free Edition nur Serverless mit Unity Catalog: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+
+-- COMMAND ----------
+
 -- MAGIC %md-sandbox
 -- MAGIC
 -- MAGIC <div  style="text-align: center;">
@@ -12,7 +23,7 @@
 
 -- COMMAND ----------
 
--- MAGIC %run ../Includes/School-Setup
+-- MAGIC %run ../Includes/School-Setup-FreeEdition
 
 -- COMMAND ----------
 

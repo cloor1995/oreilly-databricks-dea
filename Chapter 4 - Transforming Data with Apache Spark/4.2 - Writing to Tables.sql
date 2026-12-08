@@ -4,6 +4,20 @@
 
 -- COMMAND ----------
 
+-- MAGIC %md
+-- MAGIC ## Änderungen für die Free Edition
+-- MAGIC Aufgaben und Abfragen sind wie im Buch; geändert ist nur der Unterbau.
+-- MAGIC - Setup: `%run ../Includes/School-Setup-FreeEdition` statt `School-Setup`. Tabellen liegen in `workspace.dea_book` statt im `hive_metastore`.
+-- MAGIC - Datenpfad: Das Buch setzt ihn als Spark-Konfiguration und schreibt `${dataset.school}` in SQL. Auf Serverless geht das nicht; der Volume-Pfad `/Volumes/workspace/dea_book/school/dataset` steht direkt im Code (in Python weiter als Variable `dataset_school`).
+-- MAGIC - Kommentar zu `input_file_name()`: in Unity Catalog `_metadata.file_path` verwenden.
+-- MAGIC
+-- MAGIC **Belege** (abgerufen am 08.12.2026):
+-- MAGIC - Serverless: `${var}`-Referenzen und `REFRESH TABLE` nicht unterstützt, DBFS eingeschränkt: https://docs.databricks.com/aws/en/compute/serverless/limitations
+-- MAGIC - `input_file_name()` nicht in Unity Catalog: https://docs.databricks.com/aws/en/sql/language-manual/functions/input_file_name
+-- MAGIC - Spalte `_metadata`: https://docs.databricks.com/aws/en/ingestion/file-metadata-column
+
+-- COMMAND ----------
+
 -- MAGIC %md-sandbox
 -- MAGIC
 -- MAGIC <div  style="text-align: center;">
@@ -12,12 +26,12 @@
 
 -- COMMAND ----------
 
--- MAGIC %run ../Includes/School-Setup
+-- MAGIC %run ../Includes/School-Setup-FreeEdition
 
 -- COMMAND ----------
 
 CREATE TABLE enrollments AS
-SELECT * FROM parquet.`${dataset.school}/enrollments`
+SELECT * FROM parquet.`/Volumes/workspace/dea_book/school/dataset/enrollments`
 
 -- COMMAND ----------
 
@@ -36,7 +50,7 @@ SELECT * FROM enrollments
 -- COMMAND ----------
 
 CREATE OR REPLACE TABLE enrollments AS
-SELECT * FROM parquet.`${dataset.school}/enrollments`
+SELECT * FROM parquet.`/Volumes/workspace/dea_book/school/dataset/enrollments`
 
 -- COMMAND ----------
 
@@ -50,7 +64,7 @@ DESCRIBE HISTORY enrollments
 -- COMMAND ----------
 
 INSERT OVERWRITE enrollments
-SELECT * FROM parquet.`${dataset.school}/enrollments`
+SELECT * FROM parquet.`/Volumes/workspace/dea_book/school/dataset/enrollments`
 
 -- COMMAND ----------
 
@@ -59,7 +73,8 @@ DESCRIBE HISTORY enrollments
 -- COMMAND ----------
 
 -- INSERT OVERWRITE enrollments
--- SELECT *, input_file_name() FROM parquet.`${dataset.school}/enrollments`
+-- SELECT *, input_file_name() FROM parquet.`/Volumes/workspace/dea_book/school/dataset/enrollments`
+-- Free Edition: input_file_name() gibt es in Unity Catalog nicht; dort _metadata.file_path verwenden.
 
 -- COMMAND ----------
 
@@ -69,7 +84,7 @@ DESCRIBE HISTORY enrollments
 -- COMMAND ----------
 
 INSERT INTO enrollments
-SELECT * FROM parquet.`${dataset.school}/enrollments-new`
+SELECT * FROM parquet.`/Volumes/workspace/dea_book/school/dataset/enrollments-new`
 
 -- COMMAND ----------
 
@@ -83,7 +98,7 @@ SELECT count(1) FROM enrollments
 -- COMMAND ----------
 
 CREATE OR REPLACE TEMP VIEW students_updates AS
-SELECT * FROM json.`${dataset.school}/students-json-new`;
+SELECT * FROM json.`/Volumes/workspace/dea_book/school/dataset/students-json-new`;
 
 -- COMMAND ----------
 
@@ -101,7 +116,7 @@ CREATE OR REPLACE TEMP VIEW courses_updates
    category STRING, price DOUBLE)
 USING CSV
 OPTIONS (
- path = "${dataset.school}/courses-csv-new",
+ path = "/Volumes/workspace/dea_book/school/dataset/courses-csv-new",
  header = "true",
  delimiter = ";"
 );

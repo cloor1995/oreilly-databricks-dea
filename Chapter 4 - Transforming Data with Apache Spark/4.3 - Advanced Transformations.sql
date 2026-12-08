@@ -4,6 +4,18 @@
 
 -- COMMAND ----------
 
+-- MAGIC %md
+-- MAGIC ## Änderungen für die Free Edition
+-- MAGIC Aufgaben und Abfragen sind wie im Buch; geändert ist nur der Unterbau.
+-- MAGIC - Setup: `%run ../Includes/School-Setup-FreeEdition` statt `School-Setup`. Tabellen liegen in `workspace.dea_book` statt im `hive_metastore`.
+-- MAGIC - Datenpfad: Das Buch setzt ihn als Spark-Konfiguration und schreibt `${dataset.school}` in SQL. Auf Serverless geht das nicht; der Volume-Pfad `/Volumes/workspace/dea_book/school/dataset` steht direkt im Code (in Python weiter als Variable `dataset_school`).
+-- MAGIC
+-- MAGIC **Belege** (abgerufen am 08.12.2026):
+-- MAGIC - Serverless: `${var}`-Referenzen und `REFRESH TABLE` nicht unterstützt, DBFS eingeschränkt: https://docs.databricks.com/aws/en/compute/serverless/limitations
+-- MAGIC - Volumes, keine Tabellen auf Volume-Dateien: https://docs.databricks.com/aws/en/volumes/
+
+-- COMMAND ----------
+
 -- MAGIC %md-sandbox
 -- MAGIC
 -- MAGIC <div  style="text-align: center;">
@@ -12,7 +24,7 @@
 
 -- COMMAND ----------
 
--- MAGIC %run ../Includes/School-Setup
+-- MAGIC %run ../Includes/School-Setup-FreeEdition
 
 -- COMMAND ----------
 
@@ -143,7 +155,7 @@ SELECT * FROM enrollments_enriched
 -- COMMAND ----------
 
 CREATE OR REPLACE TEMP VIEW enrollments_updates
-AS SELECT * FROM parquet.`${dataset.school}/enrollments-new`;
+AS SELECT * FROM parquet.`/Volumes/workspace/dea_book/school/dataset/enrollments-new`;
 
 -- COMMAND ----------
 
